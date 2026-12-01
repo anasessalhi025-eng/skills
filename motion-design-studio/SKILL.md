@@ -1,6 +1,6 @@
 ---
 name: motion-design-studio
-description: "Produire une vidéo motion design commentée pour un produit ou un SaaS, de la capture des vrais écrans avec Chrome jusqu'au montage final (voix contrôlée, rendu HyperFrames, son, livrables), avec une équipe de sous-agents (réalisateur, critique du storyboard, constructeurs en parallèle, deux critiques indépendants) et une barre de qualité mesurée par script. À charger quand on demande une vidéo explicative, une vidéo promo, une démo produit ou un tutoriel fidèle à l'application, une annonce de nouveauté, une capsule d'une série ou du motion design en général. Lit la charte et les règles dans regles.md, ou la tire du site de la marque."
+description: "Produire une vidéo ou une pub motion design pour un produit ou un SaaS, de la capture des vrais écrans avec Chrome jusqu'au montage final (voix contrôlée, rendu HyperFrames, son, livrables), avec une équipe de sous-agents (réalisateur, critique du storyboard, constructeurs en parallèle, deux critiques indépendants) et une barre de qualité mesurée par script. À charger quand on demande une pub produit (LinkedIn Ads, Meta, YouTube, TikTok) et ses déclinaisons 9:16, 1:1 et 16:9, une vidéo explicative, une vidéo promo, une démo produit ou un tutoriel fidèle à l'application, une annonce de nouveauté, une capsule d'une série ou du motion design en général. Lit la charte et les règles dans regles.md, ou la tire du site de la marque."
 ---
 
 # Studio motion design
@@ -15,9 +15,10 @@ Dans tout ce skill, `<skill>` désigne le dossier de ce skill (celui qui contien
 3. Lis `<skill>/references/qualite.md` et `<skill>/references/grammaire-mouvement.md`.
 
 ## 1. Cadrer (une seule série de questions)
-Objet et message unique, public, usage (réseau social, site, newsletter), format (16:9, 1:1, 9:16), durée (explicative : 60 à 100 s), voix (enregistrée par l'humain, locale, ou Gemini), série ou épisode isolé. Ne pose que les questions bloquantes, puis avance.
+Objet et message unique, public, usage (réseau social, site, newsletter), format (16:9, 1:1, 9:16), durée (explicative : 60 à 100 s ; pub : 15 à 30 s, 45 s au plus), voix (enregistrée par l'humain, locale, ou Gemini), série ou épisode isolé. Ne pose que les questions bloquantes, puis avance.
 
 **Type de vidéo**, à écrire en tête de `PLANS.md` (règles de chacun : `<skill>/references/demo-produit.md`) :
+- **pub** : 15 à 30 s, accroche en 2 s, lisible sans le son, une seule action, déclinée par format et par accroche ; règles dans `<skill>/references/pub.md` ;
 - **promo ou explicative** : écrans recréés et simplifiés, métaphores, rien d'inventé sur le produit ;
 - **démo fidèle ou tutoriel** : vraies captures, parcours réel pas à pas, mêmes libellés, mêmes étapes que l'application.
 

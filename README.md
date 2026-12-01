@@ -7,7 +7,7 @@ Chaque skill partage une méthode. Tes propres règles restent chez toi, dans de
 
 | Épisode | Dossier | Ce que ça fait |
 |---|---|---|
-| 1 | [`motion-design-studio`](motion-design-studio) | Ta vidéo produit en motion design, de ton site au montage final : charte tirée de ton site, captures de ton app dans Chrome, voix contrôlée mot à mot, 5 rôles d'agents (réalisateur, constructeurs, critiques), mesures avant que tu regardes. Guide d'installation pas à pas dans le dossier |
+| 1 | [`motion-design-studio`](motion-design-studio) | Ta pub produit en motion design, de ton site aux déclinaisons prêtes à diffuser (9:16, 1:1, 16:9, variantes d'accroche) : charte tirée de ton site, captures de ton app dans Chrome, voix contrôlée mot à mot, 5 rôles d'agents (réalisateur, constructeurs, critiques), mesures avant que tu regardes. Guide d'installation pas à pas dans le dossier |
 
 Les prochains arrivent épisode après épisode.
 
