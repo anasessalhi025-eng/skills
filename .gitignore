@@ -1,0 +1,39 @@
+# Jamais publiés : règles privées, liste des mots interdits, brouillons LinkedIn
+regles.md
+mots-interdits.txt
+linkedin/
+# Secrets et données
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.csv
+*.xlsx
+*.sqlite
+*.db
+*.log
+credentials*
+secrets*
+# Bruit des outils et du système
+node_modules/
+.hyperframes/
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+# Fichiers personnels des skills (jamais publiés)
+/voix-qui-apprend/voix.md
+/voix-qui-apprend/regles-apprises.md
+registre-erreurs.md
+cas-de-test.md
+prospection-regles.md
+/preparer-une-campagne/sequence-linkedin/voix-expediteurs.md
+voix-expediteurs.md
+bareme.json
+signaux.json

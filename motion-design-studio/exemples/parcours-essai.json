@@ -1,0 +1,15 @@
+{
+  "url": "page-essai.html",
+  "largeur": 1280,
+  "hauteur": 720,
+  "echelle": 2,
+  "masquer": ["#cookies"],
+  "etapes": [
+    { "action": "capture", "nom": "01-accueil" },
+    { "action": "fill", "selecteur": "#nom", "valeur": "Rapport démo" },
+    { "action": "click", "texte": "Créer le rapport" },
+    { "action": "wait", "texte": "Rapport démo" },
+    { "action": "capture", "nom": "02-rapport-cree" },
+    { "action": "capture", "nom": "03-liste-complete", "conteneur": "#liste" }
+  ]
+}

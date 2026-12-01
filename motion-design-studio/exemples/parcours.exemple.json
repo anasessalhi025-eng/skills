@@ -1,0 +1,28 @@
+{
+  "url": "https://app.example.com/",
+  "largeur": 1920,
+  "hauteur": 1080,
+  "echelle": 2,
+  "pageDeConnexion": "input[type=password]",
+  "masquer": ["#bandeau-cookies", ".widget-discussion", ".notification-toast"],
+  "etapes": [
+    { "action": "wait", "texte": "Tableau de bord" },
+    { "action": "capture", "nom": "01-tableau-de-bord" },
+
+    { "action": "click", "role": "link", "nom": "Rapports" },
+    { "action": "wait", "selecteur": "h1" },
+    { "action": "capture", "nom": "02-liste-des-rapports" },
+    { "action": "capture", "nom": "02b-liste-des-rapports-complete", "conteneur": "main" },
+
+    { "action": "click", "texte": "Nouveau rapport" },
+    { "action": "fill", "selecteur": "input[name=titre]", "valeur": "Rapport de démonstration" },
+    { "action": "capture", "nom": "03-formulaire-rempli" },
+    { "action": "capture", "nom": "03b-carte-formulaire", "element": "form" },
+
+    { "action": "goto", "url": "/parametres" },
+    { "action": "hide", "selecteurs": [".nom-utilisateur"] },
+    { "action": "scroll", "vers": "#exports" },
+    { "action": "capture", "nom": "04-parametres-exports" },
+    { "action": "capture", "nom": "05-parametres-page-entiere", "pageEntiere": true }
+  ]
+}

@@ -1,0 +1,24 @@
+# Jamais publié : tes règles privées (charte, vocabulaire, interdits)
+regles.md
+# Fichiers de travail
+__pycache__/
+*.pyc
+*.mp4
+*.wav
+*.png
+*.webm
+*.gif
+# Dépendances et données de capture (jamais publiées)
+node_modules/
+package-lock.json
+captures/
+originaux/
+profil*/
+*_blocs/
+*_controle.md
+transcript.json
+# Charte tirée d'un site (reste dans le projet vidéo)
+capture-site/
+charte/
+marque/
+apercu.html
