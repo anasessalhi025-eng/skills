@@ -1,0 +1,27 @@
+<template>
+  <!-- BRIQUE 6. Rail d'étapes (démo, formation, pub produit) : toutes les étapes sont là dès l'entrée,
+       grisées ; chacune s'allume sur le mot qui la nomme. Libellés courts, ceux de l'interface. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="etapes" data-width="1080" data-height="1920">
+    <div class="rail" id="etapes-rail">
+      <div class="etape" id="etapes-1"><span class="pastille"><span class="num">1</span><span class="num num-actif" data-layout-allow-occlusion data-layout-allow-overlap>1</span></span>Créer</div>
+      <div class="etape" id="etapes-2"><span class="pastille"><span class="num">2</span><span class="num num-actif" data-layout-allow-occlusion data-layout-allow-overlap>2</span></span>Nommer</div>
+      <div class="etape" id="etapes-3"><span class="pastille"><span class="num">3</span><span class="num num-actif" data-layout-allow-occlusion data-layout-allow-overlap>3</span></span>Planifier</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var B = window.Briques;
+      var tl = gsap.timeline({ paused: true });
+      /* temps locaux à la scène (elle commence à 2,5 s du film) */
+      tl.fromTo("#etapes-rail", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0);
+      B.etape(tl, "#etapes-1", 0.6);
+      B.etape(tl, "#etapes-2", 2.0);
+      B.etape(tl, "#etapes-3", 4.8);
+      tl.to("#etapes-rail", { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }, 7.4);
+      window.__timelines["etapes"] = tl;
+    })();
+  </script>
+</template>

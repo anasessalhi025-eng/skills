@@ -1,0 +1,56 @@
+<template>
+  <!-- BRIQUE 9. Sous-titres incrustés, calés sur une transcription HyperFrames (LISEZ-MOI.md, section 6) :
+       npx hyperframes transcribe assets/voix.wav --language fr -d transcription-voix --json
+       (Parakeet par défaut ; écrit transcription-voix/transcript.json). Colle son tableau de mots ci-dessous dans
+       TRANSCRIPT (le lint exige le tableau en clair, pas un fetch), puis corrige les mots contre le texte de la
+       voix : le texte fait foi, pas la transcription.
+       Ici : transcription FICTIVE d'une voix imaginaire (l'exemple est muet).
+       BORNES : pas de sous-titre pendant l'accroche (le gros texte dit déjà la phrase) ni pendant la montée de
+       la fenêtre (elle traverse la bande jusqu'à 2,95 s, monde.html), ni dès l'écran de fin (11,85 s = data-start
+       de l'hôte « fin » dans index.html : son texte est à l'écran et la fenêtre descend dans la bande).
+       Si tu changes ces temps, change BORNES. La bande vit dans la zone sûre (shared/formats.css). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="sous-titres" data-width="1080" data-height="1920">
+    <div class="bande-st" id="sous-titres-bande"></div>
+  </div>
+  <script>
+    (function () {
+      var TRANSCRIPT = [
+        {"text": "Cliquez", "start": 2.7, "end": 3.02},
+        {"text": "sur", "start": 3.06, "end": 3.22},
+        {"text": "Nouveau", "start": 3.26, "end": 3.58},
+        {"text": "rapport,", "start": 3.62, "end": 3.98},
+        {"text": "donnez-lui", "start": 4.02, "end": 4.46},
+        {"text": "un", "start": 4.5, "end": 4.62},
+        {"text": "nom.", "start": 4.66, "end": 4.86},
+        {"text": "Choisissez", "start": 5.1, "end": 5.62},
+        {"text": "le", "start": 5.66, "end": 5.81},
+        {"text": "jour", "start": 5.85, "end": 6.09},
+        {"text": "et", "start": 6.13, "end": 6.28},
+        {"text": "les", "start": 6.32, "end": 6.51},
+        {"text": "destinataires.", "start": 6.55, "end": 7.26},
+        {"text": "Exemple", "start": 7.5, "end": 7.91},
+        {"text": "l'envoie", "start": 7.95, "end": 8.41},
+        {"text": "tout", "start": 8.45, "end": 8.71},
+        {"text": "seul,", "start": 8.75, "end": 9.06},
+        {"text": "chaque", "start": 9.1, "end": 9.46},
+        {"text": "lundi.", "start": 9.5, "end": 9.86},
+        {"text": "Deux", "start": 10.3, "end": 10.51},
+        {"text": "heures", "start": 10.55, "end": 10.85},
+        {"text": "gagnées", "start": 10.89, "end": 11.23},
+        {"text": "par", "start": 11.27, "end": 11.44},
+        {"text": "semaine.", "start": 11.48, "end": 11.86},
+        {"text": "Essayez", "start": 12.3, "end": 12.73},
+        {"text": "Exemple", "start": 12.77, "end": 13.21},
+        {"text": "sur", "start": 13.25, "end": 13.47},
+        {"text": "monapp.exemple.", "start": 13.51, "end": 14.36}
+      ];
+      var BORNES = { de: 2.95, a: 11.85 };
+      var tl = gsap.timeline({ paused: true });
+      window.Briques.sousTitres(tl, document.getElementById("sous-titres-bande"), TRANSCRIPT, 4, BORNES);
+      window.__timelines["sous-titres"] = tl;
+    })();
+  </script>
+</template>

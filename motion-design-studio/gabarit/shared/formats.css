@@ -1,0 +1,84 @@
+/* Mise en page par format. Le format se choisit sur la balise <html data-format="9x16|1x1|16x9"> de index.html,
+   avec data-width / data-height du #root (voir LISEZ-MOI.md). Les scènes n'écrivent aucune position en dur :
+   elles lisent ces variables. Zones sûres expliquées et chiffrées dans ZONES-SURES.md.
+   Toutes les valeurs sont en pixels du cadre.
+
+   RÈGLE DE NON-CHEVAUCHEMENT (à garder si tu changes une valeur) : à chaque instant où des sous-titres sont
+   à l'écran, la fenêtre d'app (poussée de caméra comprise, jusqu'à 1,06 autour de 50 % 35 % du cadre) finit
+   au-dessus de --st-haut, et l'encart ne touche ni la fenêtre ni le rail. Hauteur de la fenêtre :
+   44 px de barre + --fen-l x 0,625 (capture 16:10). Bas au plan produit = --fen-y + 44 + 0,625 x --fen-l.
+   Plans sans sous-titres : accroche (le gros texte dit la phrase) et fin (le texte de fin est à l'écran) ;
+   les bornes sont dans compositions/sous-titres.html. `check` ne voit pas ce chevauchement (ZONES-SURES.md). */
+
+/* ---------- 9:16 (1080 x 1920) : Reels, TikTok, Shorts, Stories ---------- */
+html[data-format="9x16"] {
+  /* états de la fenêtre (acteur persistant) : position au plan produit, puis décalages des autres plans */
+  /* plan produit : fenêtre y 410 à 1054 (1081 poussée comprise), sous-titres à partir de 1096 */
+  --fen-x: 60px; --fen-y: 410px;
+  --fen-accroche-dx: 0px; --fen-accroche-dy: 340px; --fen-accroche-s: 0.94; --fen-accroche-rx: 18; --fen-accroche-ry: 0;
+  /* plan encart : la fenêtre descend et rétrécit (y 598 à 1062), l'encart prend la place libérée sous le rail */
+  --fen-encart-dx: 0px; --fen-encart-dy: 98px; --fen-encart-s: 0.72;
+  --fen-preuve-dx: 0px; --fen-preuve-dy: -30px; --fen-preuve-s: 0.9;
+  /* plan fin : pas de sous-titres, la fenêtre peut descendre sous le texte de fin */
+  --fen-fin-dx: 0px; --fen-fin-dy: 600px; --fen-fin-s: 1;
+  --accroche-l: 768px;
+  --cadre-l: 1080px; --cadre-h: 1920px;
+  /* zone sûre du texte = intersection TikTok, Reels et Shorts (ce que vérifie `hyperframes check`) */
+  --zs-haut: 288px; --zs-bas: 1248px; --zs-gauche: 120px; --zs-droite: 888px;
+  --zs-droite-bas: 780px;          /* sous y = 840 px, la colonne de boutons TikTok commence à x = 780 */
+  /* passe-partout : panneau teinté qui porte la scène (occupation du cadre) */
+  --pp-x: 40px; --pp-y: 80px;
+  /* bande des sous-titres incrustés : bas de la zone sûre, à gauche de la colonne de boutons */
+  --st-haut: 1096px; --st-bas: 1228px; --st-gauche: 120px; --st-droite: 780px; --st-taille: 50px;
+  /* tailles de texte (jamais sous 28 px en 1080 de large ; plus grand en vertical) */
+  --t-accroche: 108px; --t-titre: 64px; --t-texte: 42px; --t-petit: 32px;
+  /* fenêtre d'app (largeur ; la hauteur suit la capture) */
+  --fen-l: 960px;
+  /* briques posées en zone sûre (rail y 300 à 378 ; encart y 400 à 570 environ, au-dessus de la fenêtre au plan encart) */
+  --rail-y: 300px;
+  --encart-x: 120px; --encart-y: 400px; --encart-l: 768px;
+  --preuve-x: 120px; --preuve-y: 520px; --preuve-l: 660px;
+  --fin-x: 120px; --fin-y: 330px; --fin-l: 768px;
+}
+
+/* ---------- 1:1 (1080 x 1080) : fil LinkedIn, Instagram, Facebook ---------- */
+html[data-format="1x1"] {
+  /* plan produit : fenêtre y 214 à 796 (820 poussée comprise), sous-titres à partir de 860 */
+  --fen-x: 110px; --fen-y: 214px;
+  --fen-accroche-dx: 0px; --fen-accroche-dy: 330px; --fen-accroche-s: 0.92; --fen-accroche-rx: 18; --fen-accroche-ry: 0;
+  --fen-encart-dx: 0px; --fen-encart-dy: 95px; --fen-encart-s: 0.78;
+  --fen-preuve-dx: 0px; --fen-preuve-dy: -40px; --fen-preuve-s: 0.88;
+  --fen-fin-dx: 0px; --fen-fin-dy: 520px; --fen-fin-s: 1;
+  --accroche-l: 864px;
+  --cadre-l: 1080px; --cadre-h: 1080px;
+  --zs-haut: 108px; --zs-bas: 972px; --zs-gauche: 108px; --zs-droite: 972px; --zs-droite-bas: 972px;
+  --pp-x: 32px; --pp-y: 32px;
+  --st-haut: 860px; --st-bas: 964px; --st-gauche: 108px; --st-droite: 972px; --st-taille: 44px;
+  --t-accroche: 92px; --t-titre: 56px; --t-texte: 38px; --t-petit: 30px;
+  --fen-l: 860px;
+  --rail-y: 112px;
+  --encart-x: 108px; --encart-y: 206px; --encart-l: 864px;
+  --preuve-x: 108px; --preuve-y: 250px; --preuve-l: 864px;
+  --fin-x: 108px; --fin-y: 150px; --fin-l: 864px;
+}
+
+/* ---------- 16:9 (1920 x 1080) : YouTube, site, LinkedIn en paysage ---------- */
+html[data-format="16x9"] {
+  /* plan produit : fenêtre y 210 à 817 (843 poussée comprise), sous-titres à partir de 872 ; encart dans la colonne de droite */
+  --fen-x: 170px; --fen-y: 210px;
+  --fen-accroche-dx: 700px; --fen-accroche-dy: 60px; --fen-accroche-s: 0.9; --fen-accroche-rx: 0; --fen-accroche-ry: -16;
+  --fen-encart-dx: 0px; --fen-encart-dy: 0px; --fen-encart-s: 1;
+  --fen-preuve-dx: 560px; --fen-preuve-dy: 0px; --fen-preuve-s: 0.85;
+  --fen-fin-dx: 740px; --fen-fin-dy: 90px; --fen-fin-s: 0.88;
+  --accroche-l: 800px;
+  --cadre-l: 1920px; --cadre-h: 1080px;
+  --zs-haut: 108px; --zs-bas: 972px; --zs-gauche: 192px; --zs-droite: 1728px; --zs-droite-bas: 1728px;
+  --pp-x: 40px; --pp-y: 40px;
+  --st-haut: 872px; --st-bas: 964px; --st-gauche: 192px; --st-droite: 1728px; --st-taille: 46px;
+  --t-accroche: 112px; --t-titre: 64px; --t-texte: 40px; --t-petit: 30px;
+  --fen-l: 900px;
+  --rail-y: 112px;
+  --encart-x: 1250px; --encart-y: 420px; --encart-l: 478px;
+  --preuve-x: 192px; --preuve-y: 230px; --preuve-l: 900px;
+  --fin-x: 192px; --fin-y: 200px; --fin-l: 720px;
+}

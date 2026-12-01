@@ -22,3 +22,10 @@ capture-site/
 charte/
 marque/
 apercu.html
+# Gabarit : on publie son code, ses captures FICTIVES et son logo FICTIF ; jamais ses rendus ni son cache
+!gabarit/assets/captures/
+!gabarit/assets/captures/*.png
+!gabarit/shared/marque/
+renders/
+.hyperframes/
+gabarit/package-lock.json

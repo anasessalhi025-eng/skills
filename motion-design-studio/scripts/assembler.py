@@ -7,7 +7,7 @@ Usage : python assembler.py <video.mp4> <sortie.mp4> [--audio mix.wav] [--lufs -
   (pas de -shortest, qui peut couper la dernière image), vidéo copiée sans réencodage.
 - Sans --audio : copie de la vidéo sans piste audio (version muette).
 Vérifie ensuite que la sortie a le même nombre d'images que l'entrée, que l'audio a la même durée,
-que le volume intégré est entre -16 et -14 LUFS et que le pic vrai ne dépasse pas -1 dBTP (sinon REFUS).
+que le volume intégré est entre -16 et -14 LUFS et que le pic vrai ne dépasse pas -1 dBTP (sinon BLOQUANT : erreur technique, à corriger avant de livrer).
 Code de sortie 0 si tout est conforme, 1 sinon. Besoins : ffmpeg et ffprobe (PATH, ou variables FFMPEG / FFPROBE).
 """
 import argparse, json, os, re, shutil, subprocess, sys
@@ -98,8 +98,8 @@ def main():
         ok_s = lufs is not None and LUFS_MIN <= lufs <= LUFS_MAX and pic is not None and pic <= PIC_MAX
         ok = ok and ok_s
         print(f"Son de la sortie : {lufs if lufs is not None else '?'} LUFS (seuil {LUFS_MIN:g} à {LUFS_MAX:g}), "
-              f"pic vrai {pic if pic is not None else '?'} dBTP (seuil {PIC_MAX:g}) {'OK' if ok_s else 'REFUS'}")
-    print("VERDICT :", "OK" if ok else "REFUS", "->", o.sortie)
+              f"pic vrai {pic if pic is not None else '?'} dBTP (seuil {PIC_MAX:g}) {'OK' if ok_s else 'BLOQUANT'}")
+    print("VERDICT :", "OK" if ok else "BLOQUANT", "->", o.sortie)
     sys.exit(0 if ok else 1)
 
 

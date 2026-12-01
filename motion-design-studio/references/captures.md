@@ -55,7 +55,9 @@ Si une donnée réelle ne peut pas être évitée à la source :
 
 ## 8. Deux façons de capturer
 
-### Le script fourni (répétable, recommandé)
+La voie la plus simple, sans rien installer : le prompt à copier dans Claude in Chrome ou Cowork, et la capture à la main avec les outils de Chrome, dans `references/prompt-captures.md`. Les deux voies ci-dessous servent quand on veut aller plus loin.
+
+### Le script fourni (option avancée : parcours long ou à refaire souvent)
 `<skill>/scripts/capturer.js` pilote le Chrome installé avec Playwright. Installation : `INSTALLATION.md`.
 ```bash
 # Une fois : se connecter à la main au compte de démo, dans un profil dédié

@@ -1,0 +1,6 @@
+# Binaires vérifiés à la main avant publication (01/12/2026) : image fictive du gabarit, police Manrope (SIL OFL 1.1).
+3b0f04a498a942c8e16fed65c60603122e90260082b4ecf747a9b0716410f76d  motion-design-studio/gabarit/assets/captures/tableau.png
+849290ef12a2eeb9af5c11924120d11aa4ae8b435ed3347d7fc8bc240c293ca3  motion-design-studio/gabarit/assets/fonts/manrope-latin-400-normal.woff2
+f7ac6258da20ab7541939b59851155753d1d24f1b30cbcb949077a3faa3d1593  motion-design-studio/gabarit/assets/fonts/manrope-latin-600-normal.woff2
+d2a12c85a831e4b5db341767d0347fa3d1361d22a1fcb3e361a16b6c90080f71  motion-design-studio/gabarit/assets/fonts/manrope-latin-700-normal.woff2
+74c161dbcbce7c3590803cc72dc1f63313c360e13367aba5075a7b7b3818ea49  motion-design-studio/gabarit/assets/fonts/manrope-latin-800-normal.woff2

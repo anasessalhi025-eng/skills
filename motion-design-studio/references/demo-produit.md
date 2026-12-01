@@ -19,6 +19,9 @@ Dans les deux cas, **rien d'inventé** : une promo simplifie, elle ne montre pas
 - Un état qu'on ne peut pas capturer tel quel (il faudrait enregistrer de vraies données) se capture sur le compte de démo, ou ne se montre pas.
 - Les retouches (anonymisation, élément parasite retiré) sont listées et dites à l'humain.
 
+## Avec le gabarit
+`<skill>/gabarit/compositions/monde.html` contient déjà une fenêtre d'app avec sa capture, la caméra (`cadrer` : zoom 1 ou franc, bords bornés pour que la capture remplisse toujours la fenêtre), le curseur et le clic, la saisie, les contours et l'encart relié par un trait. Les repères se donnent en % de la capture. Pour une démo fidèle ou une formation : une capture par écran réel dans `.cadrage`, coupe quasi instantanée entre deux (opacité en 0,1 s), rail d'étapes (`etapes.html`) présent tout le chapitre. Mode d'emploi : `<skill>/gabarit/LISEZ-MOI.md`.
+
 ## Caméra sur une interface
 L'écran capturé est le décor ; la caméra se déplace dessus. Mouvements de `grammaire-mouvement.md`, avec ces règles en plus :
 - **Zoom 1 ou zoom franc.** Soit tout l'écran est visible (zoom 1), soit on zoome franchement (1,25 ou plus) sur une zone. Pas d'entre-deux à 1,1 qui ne montre ni l'ensemble ni le détail.

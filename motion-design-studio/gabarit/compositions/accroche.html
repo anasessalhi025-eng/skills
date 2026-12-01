@@ -1,0 +1,24 @@
+<template>
+  <!-- BRIQUE 1. Accroche plein cadre : le texte est déjà composé à la première image (c'est la vignette).
+       On ne fait arriver que la couleur de l'accent ; la vie vient de la fenêtre qui monte derrière (monde.html). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #accroche-texte { position: absolute; left: var(--zs-gauche); top: calc(var(--zs-haut) + 16px); width: var(--accroche-l); }
+  </style>
+  <div id="root" data-composition-id="accroche" data-width="1080" data-height="1920">
+    <h1 id="accroche-texte" class="titre-geant">
+      <span class="mot">Vos</span> <span class="mot">rapports,</span>
+      <span class="mot accent accroche-accent">prêts</span> <span class="mot accent accroche-accent">sans</span>
+      <span class="mot accent accroche-accent">vous.</span>
+    </h1>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      window.Briques.accroche(tl, "#accroche-texte .accroche-accent", 0.4);
+      /* sortie rapide, mot par mot, avant que la fenêtre ne prenne le cadre */
+      tl.to("#accroche-texte .mot", { opacity: 0, duration: 0.22, ease: "power2.in", stagger: 0.04 }, 2.25);
+      window.__timelines["accroche"] = tl;
+    })();
+  </script>
+</template>

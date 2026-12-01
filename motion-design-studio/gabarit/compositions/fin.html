@@ -1,0 +1,27 @@
+<template>
+  <!-- BRIQUE 8. Fin : une phrase, un bouton, le logo (shared/marque/), tenue au moins 2 s.
+       Elle continue de vivre : la fenêtre glisse et la caméra pousse derrière (monde.html). -->
+  <style>
+    #root { position: absolute; inset: 0; }
+    #fin-phrase { margin-top: 36px; }
+    #fin-url { margin-top: 28px; }
+  </style>
+  <div id="root" data-composition-id="fin" data-width="1080" data-height="1920">
+    <div class="fin" id="fin-bloc">
+      <div class="logo-ligne" id="fin-logo"><img src="shared/marque/logo.svg" alt="" /><span class="titre">Exemple</span></div>
+      <div class="titre" id="fin-phrase">Vos rapports, prêts <span class="accent">chaque lundi.</span></div>
+      <div class="bouton-cta" id="fin-bouton">Essayer gratuitement</div>
+      <div class="texte-doux" id="fin-url">monapp.exemple</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fin-logo", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.15);
+      tl.fromTo("#fin-phrase", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.25);
+      tl.fromTo("#fin-bouton", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" }, 0.4);
+      tl.fromTo("#fin-url", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.55);
+      window.__timelines["fin"] = tl;
+    })();
+  </script>
+</template>

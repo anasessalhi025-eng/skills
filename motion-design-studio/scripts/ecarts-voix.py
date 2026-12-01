@@ -1,9 +1,12 @@
 """Compare la transcription d'un bloc de voix au texte attendu.
 
-Usage : python ecarts-voix.py <bloc.txt> <transcript.json|transcription.txt>
+Usage : python ecarts-voix.py <bloc.txt> <transcript.json|transcription.txt> [--prononcer "MOT=ECRITURE"]...
   Le JSON peut être une liste de mots ({"text", "start"}), un objet {"words": [...]} ou une liste de chaînes.
   (sous Windows : py ecarts-voix.py ...)
 Le transcript vient de : npx hyperframes transcribe bloc.wav --model small --language fr --json
+  --prononcer "Exemplo=Exemplau" : même option que voix_gemini.py ; le mot écrit et sa prononciation comptent pour
+  le même mot, des deux côtés. Répétable.
+  Les noms de domaine sont lus comme ils se disent : « exemple.com » écrit = « exemple point com » entendu.
 Sortie : mots sautés, ajoutés ou remplacés, avec leur temps quand le transcript en donne ;
 premiers mots manquants signalés à part ; écarts sur des nombres marqués « à revérifier »
 (la transcription se trompe souvent sur les chiffres : réécouter avant de régénérer).
@@ -31,9 +34,41 @@ def norm(m):
     return "".join(c for c in m if unicodedata.category(c) != "Mn")
 
 
+DOMAINE = re.compile(r"(?<=\w)\.(?=(?:com|fr|io|net|org|app|ai|co|dev|eu|be|ch|ca|so|xyz|tech|me|tv|info)\b)", re.I)
+
+
 def mots(texte):
     texte = re.sub(r"<[^>]+>", " ", texte)   # balises de pause éventuelles
+    texte = DOMAINE.sub(" point ", texte)    # « exemple.com » se dit « exemple point com »
     return [norm(m) for m in re.findall(r"[\w]+", texte.replace("-", " ").replace("'", " ").replace("’", " "))]
+
+
+def lire_prononcer(liste):
+    """["Exemplo=Exemplau", ...] -> [(mots écrits, mots prononcés)], au format de --prononcer de voix_gemini.py."""
+    out = []
+    for r in liste:
+        if "=" not in r:
+            sys.exit(f"--prononcer attend MOT=ECRITURE, reçu « {r} »")
+        ecrit, dit = (x.strip() for x in r.split("=", 1))
+        if mots(ecrit) and mots(dit):
+            out.append((mots(ecrit), mots(dit)))
+    return out
+
+
+def unifier(liste, prononciations):
+    """Remplace dans une liste de (mot, temps) chaque forme écrite par sa forme prononcée, pour que les deux
+    comptent pour le même mot. Utilisé des deux côtés (texte attendu et transcript)."""
+    for ecrit, dit in prononciations:
+        out, i = [], 0
+        while i < len(liste):
+            if [m for m, _ in liste[i:i + len(ecrit)]] == ecrit:
+                out += [(m, liste[i][1]) for m in dit]
+                i += len(ecrit)
+            else:
+                out.append(liste[i])
+                i += 1
+        liste = out
+    return liste
 
 
 def lire_transcript(chemin):
@@ -96,9 +131,12 @@ def main():
     a = argparse.ArgumentParser(description="Liste les écarts entre le texte d'un bloc de voix et sa transcription.")
     a.add_argument("texte", help="fichier texte du bloc tel qu'il devait être dit")
     a.add_argument("transcript", help="transcript.json de hyperframes transcribe, ou transcription en texte brut")
+    a.add_argument("--prononcer", action="append", default=[], metavar="MOT=ECRITURE",
+                   help="mot écrit et sa prononciation, comme dans voix_gemini.py (ex. \"Exemplo=Exemplau\") ; répétable")
     o = a.parse_args()
-    attendu = mots(open(o.texte, encoding="utf-8").read())
-    dit = lire_transcript(o.transcript)
+    pron = lire_prononcer(o.prononcer)
+    attendu = [m for m, _ in unifier([(m, None) for m in mots(open(o.texte, encoding="utf-8").read())], pron)]
+    dit = unifier(lire_transcript(o.transcript), pron)
     entendus = [m for m, _ in dit]
     ecarts, a_reverifier = comparer(attendu, dit)
     print(f"Attendu {len(attendu)} mots, entendu {len(entendus)} mots.")

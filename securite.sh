@@ -21,11 +21,14 @@ MOTS="$TMP/mots"; grep -v '^[[:space:]]*$' "$LISTE" | tr -d '\r' > "$MOTS"
 GIT=0; git rev-parse --git-dir >/dev/null 2>&1 && GIT=1
 
 # Fichiers d'outillage : ils contiennent les motifs eux-mêmes, on n'y cherche que les mots interdits
-OUTILS='^(securite\.sh|\.githooks/[^/]+)$'
+OUTILS='^(securite\.sh|binaires-verifies\.txt|\.githooks/[^/]+)$'
+# Binaires vérifiés à la main (image, police) : « empreinte-sha256  chemin », une ligne par fichier.
+# Un binaire n'est accepté que si son empreinte ET son chemin y figurent : le moindre changement le rebloque.
+VERIFIES="$PWD/binaires-verifies.txt"
 
 # Motifs
 NOMS_INTERDITS='(^|/)(regles\.md|voix-expediteurs\.md|bareme\.json|signaux\.json|regles-apprises\.md|registre-erreurs\.md|cas-de-test\.md|prospection-regles\.md|mots-interdits\.txt|\.env(\..*)?|id_rsa.*|credentials.*|secrets?\..*|.*\.(key|pem|p12|pfx|sqlite|db|csv|xlsx|log))$|(^|/)voix-[^/]*/voix\.md$'
-TYPES_OK='\.(md|txt|py|js|sh|json|html)$|(^|/)(LICENSE|\.gitignore|\.gitkeep|\.gitattributes)$|^\.githooks/(pre-commit|pre-push|commit-msg)$'
+TYPES_OK='\.(md|txt|py|js|sh|json|html|css|svg)$|(^|/)(LICENSE|\.gitignore|\.gitkeep|\.gitattributes)$|^\.githooks/(pre-commit|pre-push|commit-msg)$'
 SECRETS='(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|sk_(live|test)_|rk_live_|AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|xox[abprs]-|eyJ[A-Za-z0-9_-]{20,}\.|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|pat-(eu|na)[0-9]-|bearer[[:space:]]+[A-Za-z0-9._~+/-]{16,}|(^|[^A-Za-z0-9])[a-f0-9]{32,}([^A-Za-z0-9]|$)|(api[_-]?key|secret|token|password|passwd|pwd|mot[_ -]de[_ -]passe)[a-z_]*[[:space:]]*[=:][[:space:]]*["'"'"']?[^"'"'"'[:space:]<>]{8,}'
 EMAILS='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 TRACES='(^|[^A-Za-z0-9])[A-Za-z]:[\\/][A-Za-z]|/Users/[A-Za-z]|/home/[a-z]|~/(Desktop|Documents|Downloads|Bureau)|[\/]AppData[\/]|Mon Drive|My Drive|drive\.google\.com/|docs\.google\.com/|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)'
@@ -36,13 +39,16 @@ controle_arbre(){
   FL=$(cd "$D" && find . -type f | sed 's|^\./||' | sort)
   [ -z "$FL" ] && return
   R=$(echo "$FL" | grep -iE "$NOMS_INTERDITS"); [ -n "$R" ] && bloque "[$L] fichier personnel ou sensible" "$R"
-  R=$(echo "$FL" | grep -vE "$TYPES_OK"); [ -n "$R" ] && bloque "[$L] type de fichier non prévu (image, vidéo, binaire : à vérifier à la main)" "$R"
+  local OKB FLT
+  OKB=$(cd "$D" && echo "$FL" | grep -vE "$TYPES_OK" | while IFS= read -r f; do [ -f "$VERIFIES" ] && grep -qxF "$(sha256sum "$f" | cut -d' ' -f1)  $f" <(tr -d '\r' < "$VERIFIES") && echo "$f"; done)
+  if [ -n "$OKB" ]; then FLT=$(echo "$FL" | grep -vxF -f <(echo "$OKB")); else FLT="$FL"; fi
+  R=$(echo "$FLT" | grep -vE "$TYPES_OK"); [ -n "$R" ] && bloque "[$L] type de fichier non prévu (image, vidéo, binaire : à vérifier à la main, puis à inscrire dans binaires-verifies.txt)" "$R"
   R=$(echo "$FL" | grep -iF -f "$MOTS"); [ -n "$R" ] && bloque "[$L] mot interdit dans un nom de fichier ou de dossier" "$R"
   GROS=$(cd "$D" && echo "$FL" | while IFS= read -r f; do [ "$(wc -c <"$f")" -gt 1048576 ] && echo "$f"; done)
   [ -n "$GROS" ] && bloque "[$L] fichier de plus de 1 Mo" "$GROS"
   # Binaire déguisé : un octet nul, quel que soit le nom
   local BIN EXCL
-  BIN=$(cd "$D" && echo "$FL" | while IFS= read -r f; do [ "$(tr -d '\000' <"$f" | wc -c)" -ne "$(wc -c <"$f")" ] && echo "$f"; done)
+  BIN=$(cd "$D" && echo "$FLT" | while IFS= read -r f; do [ "$(tr -d '\000' <"$f" | wc -c)" -ne "$(wc -c <"$f")" ] && echo "$f"; done)
   [ -n "$BIN" ] && bloque "[$L] contenu binaire" "$BIN"
   # Contenu (les gros fichiers sont bloqués et ne sont pas lus ; les binaires sont lus quand même, en texte)
   EXCL=$(printf '%s\n' "$GROS" | grep .)

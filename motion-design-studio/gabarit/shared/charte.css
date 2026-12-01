@@ -1,0 +1,21 @@
+/* Charte d'EXEMPLE, neutre, pour la marque fictive « Exemple ».
+   Remplace ce fichier par le charte.css écrit par scripts/charte_depuis_site.py (mêmes noms de variables),
+   ou écris-le à la main avec ces noms. Les scènes n'écrivent aucune couleur ni police en dur : seulement ces variables.
+   Marque monochrome à fond blanc : c'est le cas le plus difficile pour l'occupation du cadre ; shared/briques.css
+   le gère avec des aplats teintés (color-mix) tirés de ces variables, pas avec des couleurs ajoutées. */
+
+:root {
+  --fond: #ffffff;        /* fond des pages de la marque */
+  --surface: #f3f4f6;     /* cartes, panneaux */
+  --texte: #16181d;       /* texte principal */
+  --texte-doux: #5b616e;  /* texte secondaire */
+  --accent: #2f4f8f;      /* couleur d'action (boutons, liens) */
+  --accent-2: #8a94a8;    /* deuxième couleur, rare */
+  --accent-texte: #2f4f8f; /* accent lisible pour du texte sur le fond */
+  --sur-accent: #ffffff;  /* texte posé sur un aplat d'accent */
+  --police-titres: "Manrope", system-ui, sans-serif;
+  --graisse-titres: 700;
+  --police-texte: "Manrope", system-ui, sans-serif;
+  --graisse-texte: 400;
+  --rayon: 14px;
+}

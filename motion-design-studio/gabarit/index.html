@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Pub d'exemple de 15 s, marque fictive « Exemple ».
+     FORMAT : data-format sur <html> ET data-width / data-height du #root (les trois ensemble) :
+       9x16 = 1080 x 1920 ; 1x1 = 1080 x 1080 ; 16x9 = 1920 x 1080. Mettre les mêmes dimensions sur chaque hôte de scène.
+     Le root ne contient que les hôtes de scène. Toute couleur vient de shared/charte.css. -->
+<html lang="fr" data-format="9x16">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="shared/polices.css" />
+    <link rel="stylesheet" href="shared/charte.css" />
+    <link rel="stylesheet" href="shared/formats.css" />
+    <link rel="stylesheet" href="shared/briques.css" />
+    <script src="shared/briques.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+      <!-- Le monde : fond, fenêtre d'app (acteur persistant), caméra, curseur, saisie, encart. Tout le film. -->
+      <div id="monde" data-composition-id="monde" data-composition-src="compositions/monde.html"
+        data-start="0" data-duration="15" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <!-- Calques de texte, posés au-dessus du monde -->
+      <div id="accroche" data-composition-id="accroche" data-composition-src="compositions/accroche.html"
+        data-start="0" data-duration="2.7" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="etapes" data-composition-id="etapes" data-composition-src="compositions/etapes.html"
+        data-start="2.5" data-duration="7.8" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="preuve" data-composition-id="preuve" data-composition-src="compositions/preuve.html"
+        data-start="10.1" data-duration="2.2" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="fin" data-composition-id="fin" data-composition-src="compositions/fin.html"
+        data-start="11.85" data-duration="3.15" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <!-- Sous-titres incrustés : un seul hôte de piste captions -->
+      <div id="sous-titres" data-composition-id="sous-titres" data-composition-src="compositions/sous-titres.html"
+        data-start="0" data-duration="15" data-track-index="5" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

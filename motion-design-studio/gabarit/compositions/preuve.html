@@ -1,0 +1,27 @@
+<template>
+  <!-- BRIQUE 7. Chiffre ou preuve. RÈGLE : un chiffre n'entre dans la vidéo que s'il est mesuré et sourcé.
+       Remplis SOURCE ci-dessous (étude, période, périmètre). Pas de source : supprime ce plan.
+       Le chiffre de l'exemple est FICTIF. -->
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="preuve" data-width="1080" data-height="1920">
+    <div class="preuve" id="preuve-carte">
+      <div class="chiffre" id="preuve-chiffre">0 h</div>
+      <div class="texte">gagnées chaque semaine sur les rapports</div>
+      <div class="source texte-doux" id="preuve-source">Source : à remplir (chiffre fictif)</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var tl = gsap.timeline({ paused: true });
+      tl.fromTo("#preuve-carte", { opacity: 0, y: 60, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out" }, 0.1);
+      /* tenue vivante : la carte dérive lentement (20 px/s) pendant que le chiffre compte ; la caméra du monde
+         seule ne suffit pas, la carte cache la fenêtre */
+      tl.to("#preuve-carte", { y: -20, duration: 1.0, ease: "none" }, 0.7);
+      window.Briques.compteur(tl, document.getElementById("preuve-chiffre"), 0, 2, 0.3, 1.2, 0, " h");
+      tl.to("#preuve-carte", { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" }, 1.7);
+      window.__timelines["preuve"] = tl;
+    })();
+  </script>
+</template>

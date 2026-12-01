@@ -4,16 +4,47 @@ Usage : python verifier-env.py [--sans-hyperframes]   (sous Windows : py verifie
 Contrôle : Python 3.7+, numpy, Pillow, ffmpeg, ffprobe, Node 22+, npx, HyperFrames.
 Optionnels (signalés sans faire échouer) : Google Chrome et Playwright (capture des écrans du produit,
 scripts/capturer.js), clé GEMINI_API_KEY (voix Gemini, scripts/voix_gemini.py ; la valeur n'est jamais affichée).
+  Voix locale (npx hyperframes tts) : Python 3.10 à 3.13 et modules kokoro_onnx, soundfile.
 Playwright est cherché depuis le dossier courant : lance ce script depuis ton dossier de projet vidéo.
 Code de sortie 0 si tout l'indispensable est là, 1 sinon (avec ce qu'il faut installer).
 """
-import argparse, os, re, shutil, subprocess, sys
+import json, argparse, os, re, shutil, subprocess, sys
 
 for _flux in (sys.stdout, sys.stderr):
     try:
         _flux.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
+
+
+VERSION_FIGEE = "0.10.4"   # version testée du skill et du gabarit
+
+
+def version_hyperframes_voulue():
+    """Version de HyperFrames du projet : package.json du dossier courant (dépendance, ou hyperframes@X dans
+    ses scripts), sinon la version figée du skill."""
+    try:
+        with open("package.json", encoding="utf-8") as f:
+            pk = json.load(f)
+        for cle in ("dependencies", "devDependencies"):
+            v = (pk.get(cle) or {}).get("hyperframes")
+            m = re.search(r"\d+\.\d+\.\d+", v or "")
+            if m:
+                return m.group(0), "package.json"
+        m = re.search(r"hyperframes@(\d+\.\d+\.\d+)", json.dumps(pk.get("scripts") or {}))
+        if m:
+            return m.group(1), "package.json"
+    except (OSError, ValueError):
+        pass
+    return VERSION_FIGEE, "version figée du skill"
+
+
+def version_hyperframes_locale():
+    try:
+        with open(os.path.join("node_modules", "hyperframes", "package.json"), encoding="utf-8") as f:
+            return json.load(f).get("version")
+    except (OSError, ValueError):
+        return None
 
 
 def lancer(cmd, delai=60):
@@ -83,10 +114,19 @@ def main():
     if not npx:
         ligne(False, "npx", "introuvable", "fourni avec Node.js")
     elif not o.sans_hyperframes:
-        sortie = lancer([npx, "--yes", "hyperframes", "--version"], delai=300)
+        voulue, origine = version_hyperframes_voulue()
+        locale = version_hyperframes_locale()
+        sortie = lancer([npx, "--yes", f"hyperframes@{voulue}", "--version"], delai=300)
         version = re.search(r"\b\d+\.\d+\.\d+\b", sortie)
-        ligne(bool(version), "HyperFrames", version.group(0) if version else sortie[:200],
-              "npx --yes hyperframes --version doit répondre (réseau, droits npm)")
+        ok = bool(version) and version.group(0) == voulue
+        ligne(ok, f"HyperFrames {voulue} ({origine})", version.group(0) if version else sortie[:200],
+              f"npx --yes hyperframes@{voulue} --version doit répondre {voulue} (réseau, droits npm)")
+        if locale is None:
+            print(f"  [INFO] HyperFrames n'est pas installé dans ce dossier : un « npx hyperframes » sans version peut prendre "
+                  f"une autre version en cache. Installe-le (npm install hyperframes@{voulue}) ou écris npx --yes hyperframes@{voulue}.")
+        else:
+            ligne(locale == voulue, "HyperFrames installé dans le projet", locale,
+                  f"npm install hyperframes@{voulue} (c'est la version locale que prend « npx hyperframes »)")
 
     def option(ok, nom, detail, conseil=""):
         print(f"  [{'OK' if ok else 'OPTIONNEL'}] {nom} : {detail}" + ("" if ok or not conseil else f" ({conseil})"))
@@ -107,6 +147,17 @@ def main():
     cle = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     option(bool(cle), "Clé Gemini", "présente dans l'environnement" if cle else "absente",
            "seulement pour la voix Gemini : variable GEMINI_API_KEY")
+    # Voix locale (npx hyperframes tts, modèle Kokoro) : kokoro-onnx 0.6 demande Python 3.10 à 3.13.
+    kokoro_ok = (3, 10) <= v[:2] <= (3, 13)
+    option(kokoro_ok, "Python pour la voix locale", f"{v.major}.{v.minor}",
+           "Kokoro (npx hyperframes tts) demande Python 3.10 à 3.13 ; sans lui, voix Gemini ou voix enregistrée")
+    for mod, paquet in (("kokoro_onnx", "kokoro-onnx"), ("soundfile", "soundfile")):
+        try:
+            __import__(mod)
+            option(True, f"module {mod}", "présent")
+        except Exception:
+            option(False, f"module {mod}", "absent",
+                   f"voix locale seulement : {os.path.basename(sys.executable)} -m pip install kokoro-onnx soundfile")
 
     if manque:
         print("À installer avant de commencer :")

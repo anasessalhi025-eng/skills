@@ -1,0 +1,118 @@
+<template>
+  <!-- LE MONDE : fond plein (passe-partout teinté), fenêtre d'app = ACTEUR PERSISTANT (brique 10),
+       caméra sur la capture (brique 3), curseur + clic + saisie (brique 4), encart relié (brique 5).
+       Coordonnées sur la capture : en % de l'image (repères dans outils/ecran-fictif.html).
+       Quand tu changes de capture : change src, puis les % des contours, du curseur et de la saisie. -->
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #monde-plateau { position: absolute; inset: 0; transform-origin: 50% 35%; }
+    #monde-fenetre { left: var(--fen-x); top: var(--fen-y); }
+    #monde-contour-bouton { left: 83.9%; top: 1.2%; width: 13.9%; height: 5.9%; opacity: 0; }
+    #monde-contour-champ { left: 20.3%; top: 16.1%; width: 42.8%; height: 5.4%; opacity: 0; }
+    #monde-contour-puce { left: 64.8%; top: 16%; width: 9.2%; height: 5%; opacity: 0; }
+    /* Seule couleur écrite hors de la charte : celle du texte DANS ton application, relevée sur la capture
+       (la saisie doit ressembler à l'écran, pas à la marque). Change-la avec ta capture. */
+    #monde-saisie { left: 21.9%; top: 17.4%; font-size: calc(var(--fen-l) * 0.0145); color: #1d2330; }
+    #monde-fleche { opacity: 0; }
+    #monde-fleche svg path { fill: var(--texte); stroke: var(--fond); stroke-width: 2; }
+  </style>
+  <div id="root" data-composition-id="monde" data-width="1080" data-height="1920">
+    <div class="fond-plein"></div>
+    <div class="panneau"></div>
+    <div id="monde-plateau" data-layout-allow-overflow>
+      <div class="scene-3d">
+        <div class="fenetre" id="monde-fenetre">
+          <div class="fenetre-barre"><i></i><i></i><i></i><b></b></div>
+          <div class="camera">
+            <div class="cadrage" id="monde-cadrage" data-layout-allow-overflow>
+              <img src="assets/captures/tableau.png" alt="" />
+              <div class="repere">
+                <div class="contour" id="monde-contour-bouton"></div>
+                <div class="contour" id="monde-contour-champ"></div>
+                <div class="contour" id="monde-contour-puce"></div>
+                <!-- la saisie fait partie de l'écran : lisible (33 px) pendant le punch-in, petite comme la capture ensuite -->
+                <div class="saisie" id="monde-saisie" data-layout-ignore>Point du lundi</div>
+                <div class="repere" id="monde-piste" data-layout-allow-overflow>
+                  <div class="curseur" id="monde-fleche">
+                    <svg viewBox="0 0 24 24"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11.2 13.4 L18 13.4 Z" /></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="point" id="monde-point"></div>
+      <div class="trait" id="monde-trait"></div>
+      <div class="encart" id="monde-encart">
+        <div class="titre">Envoyé chaque lundi</div>
+        <div class="texte-doux">à toute l'équipe</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var B = window.Briques, v = B.v;
+      var tl = gsap.timeline({ paused: true });
+      var fen = "#monde-fenetre", cad = "#monde-cadrage", plateau = "#monde-plateau";
+
+      /* Acteur persistant : un seul objet, cinq états (accroche, produit, encart, preuve, fin), jamais de disparition.
+         Les sous-titres ne commencent qu'une fois la fenêtre arrivée au plan produit (2,95 s) : pendant la montée,
+         elle traverse la bande des sous-titres (bornes dans sous-titres.html). */
+      tl.fromTo(fen,
+        { x: v("--fen-accroche-dx"), y: v("--fen-accroche-dy") + 70, scale: v("--fen-accroche-s"), rotationX: v("--fen-accroche-rx") + 6, rotationY: v("--fen-accroche-ry") },
+        { x: v("--fen-accroche-dx"), y: v("--fen-accroche-dy"), scale: v("--fen-accroche-s"), rotationX: v("--fen-accroche-rx"), rotationY: v("--fen-accroche-ry"), duration: 2.4, ease: "none" }, 0);
+      tl.to(fen, { x: 0, y: 0, scale: 1, rotationX: 0, rotationY: 0, duration: 0.6, ease: "power3.inOut" }, 2.35);
+      /* plan encart : la fenêtre libère la place de l'encart (formats.css) ; en 16:9 elle ne bouge pas */
+      tl.to(fen, { x: v("--fen-encart-dx"), y: v("--fen-encart-dy"), scale: v("--fen-encart-s"), duration: 0.5, ease: "power3.inOut" }, 7.85);
+      tl.to(fen, { x: v("--fen-preuve-dx"), y: v("--fen-preuve-dy"), scale: v("--fen-preuve-s"), duration: 0.7, ease: "power3.inOut" }, 10.05);
+      tl.to(fen, { x: v("--fen-fin-dx"), y: v("--fen-fin-dy"), scale: v("--fen-fin-s"), duration: 0.8, ease: "power3.inOut" }, 11.8);
+
+      /* Caméra sur le plateau entier : une poussée à vitesse constante sur chaque tenue (zoom + dérive
+         horizontale), qui repart dans l'autre sens au plan suivant. C'est la grammaire de la caméra, pas un
+         remplissage : sans elle, une tenue de 1 s sur un écran d'app est une image figée. Vitesses mesurées
+         (references/qualite.md) : dérive de 20 px/s au moins ; zoom 6 % et dérive 40 px au plus (marges de
+         formats.css). Chaque tenue repart de la position où la précédente s'est arrêtée. */
+      B.pousser(tl, plateau, 3.0, 1.3, 1, 1.04, 0, 30);
+      B.pousser(tl, plateau, 4.3, 2.0, 1.04, 1, 30, -20);
+      B.pousser(tl, plateau, 7.3, 2.4, 1, 1.06, -20, 30);
+      B.pousser(tl, plateau, 10.0, 1.8, 1.06, 1, 30, -10);
+      B.pousser(tl, plateau, 12.4, 2.6, 1, 1.06, -10, -40);
+
+      /* Clic sur « Nouveau rapport » : curseur, contour juste avant, clic. */
+      tl.fromTo("#monde-fleche", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 2.95);
+      B.curseur(tl, "#monde-piste", [
+        { t: 2.95, x: 66, y: 44 },
+        { t: 3.15, x: 90, y: 4.6, duree: 0.8 },
+        { t: 4.45, x: 30, y: 19.4, duree: 0.6 },
+        { t: 7.0, x: 69, y: 19, duree: 0.7 }
+      ]);
+      B.contour(tl, "#monde-contour-bouton", 3.6, 0.7);
+      B.clic(tl, "#monde-fleche", 4.0);
+
+      /* Punch-in franc sur le champ, saisie, retour plein écran (zoom 1 ou franc, jamais d'entre-deux). */
+      /* garder : le champ entier (et son libellé) reste à l'image, jamais coupé au bord de la fenêtre */
+      var champ = [0.19, 0.13, 0.45, 0.22]; /* libellé « Nom du rapport » et début du champ, où s'écrit la saisie */
+      B.cadrer(tl, cad, { s: 2.2, px: 0.216, py: 0.188, qx: 0.12, qy: 0.42, garder: champ }, 4.3, 0.8);
+      B.contour(tl, "#monde-contour-champ", 4.85, 1.6);
+      B.clic(tl, "#monde-fleche", 5.05);
+      var finSaisie = B.saisie(tl, document.getElementById("monde-saisie"), 5.2, 14);
+      /* pendant la saisie, la caméra continue d'avancer doucement vers le champ */
+      B.cadrer(tl, cad, { s: 2.32, px: 0.216, py: 0.188, qx: 0.12, qy: 0.42, garder: champ }, 5.1, 1.4, "none");
+      B.cadrer(tl, cad, { s: 1, px: 0, py: 0, qx: 0, qy: 0 }, Math.max(6.5, finSaisie + 0.3), 0.8);
+
+      /* Choix « Chaque lundi », puis encart relié par un trait. */
+      B.contour(tl, "#monde-contour-puce", 7.35, 2.5);
+      B.clic(tl, "#monde-fleche", 7.75);
+      tl.to("#monde-fleche", { opacity: 0, duration: 0.2, ease: "power2.in" }, 7.95);
+      /* point désigné : la puce « Chaque lundi » (69 %, 21 % de la capture), la fenêtre étant à l'état encart ;
+         l'encart est au-dessus de la fenêtre (9:16, 1:1) ou à sa droite (16:9), le trait va droit vers lui */
+      var a = B.pointFenetre(0.694, 0.21, "encart");
+      var encartEls = { point: "#monde-point", trait: "#monde-trait", boite: "#monde-encart" };
+      B.encart(tl, encartEls, a, null, 8.2);
+      B.encartSortie(tl, encartEls, 10.0);
+
+      window.__timelines["monde"] = tl;
+    })();
+  </script>
+</template>

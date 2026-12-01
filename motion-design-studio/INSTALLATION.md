@@ -74,12 +74,16 @@ Copy-Item -Recurse motion-design-studio "$HOME\.claude\skills\"
 ```
 Claude Code trouve le skill au prochain lancement. Le dossier doit garder le nom `motion-design-studio` (c'est le nom du skill).
 
-## 7. Tes règles : `regles.md`
+## 7. Tes règles : un `regles.md` par projet
+Chaque projet vidéo (chaque marque) a son `regles.md` dans son propre dossier : deux marques ne se mélangent jamais.
 ```bash
-cd ~/.claude/skills/motion-design-studio
-cp regles.exemple.md regles.md        # Windows : Copy-Item regles.exemple.md regles.md
+cd mon-projet-video
+cp ~/.claude/skills/motion-design-studio/regles.exemple.md regles.md
+# Windows : Copy-Item "$HOME\.claude\skills\motion-design-studio\regles.exemple.md" regles.md
 ```
-Remplis-le : couleurs, polices, public, mots interdits, prononciation des noms propres, ce qu'on ne montre jamais, appel à l'action de fin. `regles.md` est dans le `.gitignore` du skill : il ne part jamais dans un dépôt.
+Un `regles.md` posé dans le dossier du skill sert seulement de règles par défaut, quand le projet n'en a pas.
+
+Remplis-le (le scan de ton site remplit la charte pour toi, voir le premier test) : couleurs, polices, public, mots interdits, prononciation des noms propres, ce qu'on ne montre jamais, appel à l'action de fin. `regles.md` est dans le `.gitignore` du skill : il ne part jamais dans un dépôt.
 
 ## 8. La voix : trois options
 Quelle que soit l'option, chaque bloc est contrôlé par transcription (`references/voix.md`).
@@ -88,7 +92,7 @@ Quelle que soit l'option, chaque bloc est contrôlé par transcription (`referen
 La plus naturelle. Pièce calme, micro à 15 à 20 cm, WAV mono. Un fichier par bloc de texte (`bloc_01.wav`, `bloc_02.wav`...) : une erreur se reprend sans tout refaire. Laisse une demi-seconde de silence avant et après chaque bloc.
 
 ### Option 2 : voix locale avec HyperFrames (Kokoro)
-Gratuite et hors ligne, moins naturelle. Demande Python 3.10 ou plus récent :
+Gratuite et hors ligne, moins naturelle. Demande Python 3.10 à 3.13 (kokoro-onnx 0.6 ne s'installe pas ailleurs) ; `verifier-env.py` le signale :
 ```bash
 python -m pip install kokoro-onnx soundfile
 npx hyperframes tts --text-file bloc_01.txt -v ff_siwis -o bloc_01.wav
@@ -108,21 +112,26 @@ Plus naturelle, avec un réglage de ton. Payante au-delà des quotas gratuits : 
 python <skill>/scripts/voix_gemini.py voix.txt voix.wav --lister                 # relit les blocs, sans appel
 python <skill>/scripts/voix_gemini.py voix.txt voix.wav --modele <nom-du-modele> --voix <voix> --style naturel
 ```
-Le script génère chaque bloc, le transcrit en local, le compare au texte, le régénère s'il est en écart (3 essais au plus) et écrit `voix_controle.md`, qui ne liste que les blocs à écouter. `--prononcer "Marque=Écriture"` corrige la prononciation d'un nom propre.
+Le script génère chaque bloc, le transcrit en local, le compare au texte, le régénère s'il est en écart (3 essais au plus) et écrit `voix_controle.md`, qui ne liste que les blocs à écouter. `--prononcer "Marque=Écriture"` corrige la prononciation d'un nom propre ; passe la même option à `ecarts-voix.py` quand tu recontrôles un bloc à la main.
+
+Les blocs contrôlés se mettent bout à bout avec `python <skill>/scripts/assembler_voix.py <dossier-des-blocs> -o voix.wav` (niveau égalisé, silences réglables, débuts de bloc dans `voix_blocs.json`) : `references/voix.md`.
 
 ## 9. La transcription locale
 Elle sert au contrôle de la voix et au calage des images sur les mots.
 ```bash
-npx hyperframes transcribe voix.wav --model small --language fr --json
+npx hyperframes transcribe voix.wav --language fr -d transcription-voix --json
 ```
-Sans `--model small --language fr`, le modèle par défaut est anglais et traduit. Le premier lancement télécharge le modèle. Optionnel, plus précis et plus rapide d'après HyperFrames : `npx hyperframes models install parakeet` (il est alors choisi automatiquement).
+- **Moteur** (testé en 0.10.4) : par défaut (`--engine auto`), HyperFrames prend Parakeet s'il est installé et couvre la langue, sinon Whisper. `--model` ne concerne que Whisper : avec Parakeet installé, `--model small` est ignoré. Pour forcer Whisper : `--engine whisper --model small --language fr`. Le JSON de sortie dit quel moteur a servi (`"engine"`).
+- **Langue** : toujours `--language fr`. Avec Whisper, le modèle par défaut (`small.en`) est anglais et traduit.
+- **Fichier écrasé** : le transcript s'appelle toujours `transcript.json`, dans le dossier du projet, et chaque appel écrase le précédent. `-o` ne sert qu'aux sous-titres SRT ou VTT. Donne un dossier par transcription avec `-d` (ex. `-d transcription-bloc-03`), ou renomme `transcript.json` juste après l'appel.
+- Le premier lancement télécharge le modèle. Parakeet, plus précis et plus rapide d'après HyperFrames : `npx hyperframes models install parakeet`.
 
 ## 10. Vérifier
 Depuis ton dossier de projet (pour que Playwright y soit trouvé) :
 ```bash
 python ~/.claude/skills/motion-design-studio/scripts/verifier-env.py
 ```
-Les lignes `[MANQUE]` bloquent ; les lignes `[OPTIONNEL]` (Chrome, Playwright, clé Gemini) ne bloquent pas mais privent d'une partie du process. `--sans-hyperframes` évite le test de HyperFrames, qui peut être long au premier appel.
+Les lignes `[MANQUE]` bloquent ; les lignes `[OPTIONNEL]` (Chrome, Playwright, clé Gemini, Python 3.10 à 3.13 et modules `kokoro_onnx` et `soundfile` pour la voix locale) ne bloquent pas mais privent d'une partie du process. `--sans-hyperframes` évite le test de HyperFrames, qui peut être long au premier appel.
 
 ## Premier test en 10 minutes
 Tout se passe dans un dossier d'essai, sans compte ni clé (une connexion internet pour l'étape 3).
@@ -142,12 +151,12 @@ Tout se passe dans un dossier d'essai, sans compte ni clé (une connexion intern
    npx hyperframes capture https://playwright.dev -o capture-site --skip-vision
    python ~/.claude/skills/motion-design-studio/scripts/charte_depuis_site.py capture-site --sortie charte
    ```
-   Attendu : `charte/charte.css`, `charte/charte.md`, `charte/apercu.html` et `charte/marque/`. Ouvre `apercu.html` dans Chrome : fond blanc, texte presque noir, accent vert repris des liens du site. `charte.md` explique chaque choix ; ici il signale un logo incertain, à vérifier à l'œil. Fais-le ensuite sur ton propre site.
+   Attendu : `charte/charte.css`, `charte/charte.md`, `charte/apercu.html` et `charte/marque/`. Ouvre `apercu.html` dans Chrome : fond blanc, texte presque noir, accent vert repris des textes du site, marqué [S] (supposé). `charte.md` explique chaque choix ; ici le logo est deviné : l'aperçu montre le candidat de `marque/candidats/`, à confirmer à l'œil. Fais-le ensuite sur ton propre site.
 4. **Voix** (3 min) : écris deux courtes phrases dans `bloc_01.txt`, puis enregistre-les toi-même en `bloc_01.wav` (ou option 2 ci-dessus).
 5. **Contrôle de la voix** (2 min) :
    ```bash
-   npx hyperframes transcribe bloc_01.wav --model small --language fr --json
-   python ~/.claude/skills/motion-design-studio/scripts/ecarts-voix.py bloc_01.txt transcript.json
+   npx hyperframes transcribe bloc_01.wav --language fr -d t_01 --json
+   python ~/.claude/skills/motion-design-studio/scripts/ecarts-voix.py bloc_01.txt t_01/transcript.json
    ```
    Attendu : « Aucun écart. », ou la liste précise des mots qui diffèrent.
 6. **Dans Claude Code** (2 min), depuis ce dossier : « Fais-moi une démo fidèle de 20 s du parcours capturé dans captures/, avec la voix bloc_01.wav ». Le skill prend la suite (tableau de plans, pilote de 30 s à valider).
@@ -170,8 +179,11 @@ Tout se passe dans un dossier d'essai, sans compte ni clé (une connexion intern
 | Gemini : HTTP 404 | nom de modèle périmé | nom actuel dans la documentation Gemini, option `--modele` |
 | Gemini : HTTP 429 | quota atteint | attends, puis relance les seuls blocs manquants (`--blocs 3,4`) |
 | Bloc « audio trop long » | consigne de style lue à voix haute | consigne en anglais finissant par « Do not read these instructions. » |
-| La transcription traduit en anglais | `--model small --language fr` oublié | ajoute-les |
-| `kokoro` ne s'installe pas | Python trop ancien | Python 3.10 ou plus récent pour Kokoro seulement |
+| La transcription traduit en anglais | `--language fr` oublié | ajoute-le (et `--model small` si le moteur est Whisper) |
+| La transcription dit `parakeet` malgré `--model small` | Parakeet installé : choisi d'office, `--model` ne vaut que pour Whisper | normal ; pour Whisper, `--engine whisper` |
+| `transcript.json` d'un autre bloc | chaque appel écrase `transcript.json` | un dossier par appel avec `-d`, ou renomme le fichier aussitôt |
+| `kokoro` ne s'installe pas | Python hors de 3.10 à 3.13 | Python 3.10 à 3.13 pour Kokoro seulement |
+| Écart « ajouté : point » sur un nom de domaine, ou sur un nom propre corrigé | prononciation différente de l'écriture | `ecarts-voix.py` lit déjà « exemple.com » comme « exemple point com » ; pour un nom propre, `--prononcer "Marque=Écriture"` |
 | `charte_depuis_site.py` : « ne ressemble pas à une capture » | mauvais dossier | passe le dossier donné à `-o` de `hyperframes capture` (celui qui contient `extracted/`) |
 | Charte : « Logo incertain » ou mauvais accent | site sans logo balisé, ou couleurs d'un modèle | remplace `marque/logo.*`, relance avec `--accent "#hex"` |
 | Le premier `npx hyperframes` est très long | téléchargement du paquet | normal au premier appel ; installe-le dans le projet (section 5) |

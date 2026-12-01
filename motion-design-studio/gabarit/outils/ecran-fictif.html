@@ -1,0 +1,73 @@
+<!doctype html>
+<!--
+  Écran d'application FICTIF, dessiné en HTML pour servir de capture d'exemple au gabarit.
+  Il remplace la capture de ton vrai produit : jette-le dès que tu as tes captures (references/captures.md).
+  Rendu en PNG (1600 x 1000) :
+    chrome --headless --hide-scrollbars --window-size=1600,1000 --screenshot=assets/captures/tableau.png outils/ecran-fictif.html
+  Repères utilisés par compositions/produit.html (en % de l'image) :
+    bouton « Nouveau rapport » : 90 % / 4,2 % ; champ « Nom du rapport » : texte à 21 % / 18,5 % ;
+    graphique : 19 à 69 % en x, 45 à 76 % en y.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1000px; overflow: hidden; background: #f4f5f7; font-family: Arial, Helvetica, sans-serif; color: #1d2330; }
+  .barre { position: absolute; left: 0; top: 0; bottom: 0; width: 260px; background: #1d2330; color: #c9ced8; padding: 28px 24px; }
+  .barre .nom { color: #fff; font-weight: 700; font-size: 26px; display: flex; gap: 12px; align-items: center; margin-bottom: 44px; }
+  .barre .nom i { width: 34px; height: 34px; border-radius: 9px; background: #5b6b8c; display: inline-block; }
+  .barre li { list-style: none; font-size: 19px; padding: 13px 14px; border-radius: 8px; margin-bottom: 6px; }
+  .barre li.actif { background: #2d3546; color: #fff; }
+  .haut { position: absolute; left: 260px; right: 0; top: 0; height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: #fff; border-bottom: 1px solid #e3e6ec; }
+  .haut h1 { font-size: 30px; }
+  .bouton { background: #3d5a99; color: #fff; font-size: 20px; font-weight: 700; padding: 13px 26px; border-radius: 10px; }
+  .carte { position: absolute; background: #fff; border: 1px solid #e3e6ec; border-radius: 14px; padding: 22px 26px; }
+  .champ { left: 300px; top: 110px; width: 1260px; height: 124px; }
+  .champ label { font-size: 17px; color: #5d6575; display: block; margin-bottom: 10px; }
+  .champ .boite { width: 680px; height: 50px; border: 2px solid #c6ccd8; border-radius: 9px; }
+  .champ .choix { position: absolute; left: 740px; top: 54px; display: flex; gap: 12px; }
+  .champ .choix span { border: 1px solid #c6ccd8; border-radius: 20px; padding: 9px 18px; font-size: 17px; color: #3a4252; }
+  .kpi { top: 262px; width: 404px; height: 160px; }
+  .kpi small { font-size: 18px; color: #5d6575; }
+  .kpi b { display: block; font-size: 46px; margin-top: 14px; }
+  .kpi em { font-style: normal; font-size: 17px; color: #2f7a55; }
+  .graph { left: 300px; top: 450px; width: 800px; height: 312px; }
+  .graph h2, .liste h2, .table h2 { font-size: 21px; margin-bottom: 16px; }
+  .barres { display: flex; align-items: flex-end; gap: 22px; height: 210px; padding-top: 10px; border-bottom: 2px solid #e3e6ec; }
+  .barres div { flex: 1; background: #9fb0d0; border-radius: 6px 6px 0 0; }
+  .barres div.fort { background: #3d5a99; }
+  .liste { left: 1130px; top: 450px; width: 430px; height: 312px; }
+  .liste p { display: flex; justify-content: space-between; font-size: 18px; padding: 12px 0; border-bottom: 1px solid #eef0f4; }
+  .table { left: 300px; top: 790px; width: 1260px; height: 190px; }
+  .table .ligne { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; font-size: 18px; padding: 11px 0; border-bottom: 1px solid #eef0f4; }
+  .table .ligne.tete { color: #5d6575; font-size: 16px; }
+</style>
+</head>
+<body>
+  <div class="barre">
+    <div class="nom"><i></i>Exemple</div>
+    <ul><li>Accueil</li><li class="actif">Rapports</li><li>Projets</li><li>Équipe</li><li>Réglages</li></ul>
+  </div>
+  <div class="haut"><h1>Rapports</h1><span class="bouton">Nouveau rapport</span></div>
+  <div class="carte champ">
+    <label>Nom du rapport</label>
+    <div class="boite"></div>
+    <div class="choix"><span>Chaque lundi</span><span>Équipe entière</span><span>PDF</span></div>
+  </div>
+  <div class="carte kpi" style="left:300px"><small>Projets suivis</small><b>24</b><em>+3 ce mois</em></div>
+  <div class="carte kpi" style="left:728px"><small>Tâches terminées</small><b>186</b><em>+12 %</em></div>
+  <div class="carte kpi" style="left:1156px"><small>Rapports envoyés</small><b>9</b><em>à l'heure</em></div>
+  <div class="carte graph"><h2>Avancement par semaine</h2>
+    <div class="barres"><div style="height:38%"></div><div style="height:52%"></div><div style="height:47%"></div><div style="height:63%"></div><div style="height:58%"></div><div style="height:72%"></div><div class="fort" style="height:88%"></div></div>
+  </div>
+  <div class="carte liste"><h2>À relancer</h2>
+    <p><span>Projet Atlas</span><span>2 tâches</span></p><p><span>Projet Boréal</span><span>1 tâche</span></p><p><span>Projet Cobalt</span><span>4 tâches</span></p><p><span>Projet Delta</span><span>1 tâche</span></p>
+  </div>
+  <div class="carte table"><h2>Derniers rapports</h2>
+    <div class="ligne tete"><span>Nom</span><span>Fréquence</span><span>Destinataires</span><span>Statut</span></div>
+    <div class="ligne"><span>Suivi mensuel</span><span>Mensuel</span><span>8</span><span>Envoyé</span></div>
+    <div class="ligne"><span>Point clients</span><span>Hebdomadaire</span><span>3</span><span>Envoyé</span></div>
+  </div>
+</body>
+</html>

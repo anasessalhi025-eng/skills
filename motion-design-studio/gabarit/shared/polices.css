@@ -1,0 +1,8 @@
+/* Manrope (licence SIL OFL 1.1, assets/fonts/LICENCE-Manrope-OFL.txt), sous-ensemble latin.
+   Le rendu vidéo n'utilise que les polices déclarées par un fichier : une police appelée par son nom seul
+   sort en police système, sans erreur. Si ta charte utilise une autre police, ajoute ses fichiers .woff2
+   (latin) dans assets/fonts/ et déclare-les ici sur le même modèle. */
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: block; }

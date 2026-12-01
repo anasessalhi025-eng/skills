@@ -1,0 +1,109 @@
+/* Styles des briques. Uniquement des variables de charte.css et de formats.css ; les teintes sont dérivées
+   avec color-mix() à partir de ces variables, jamais écrites en dur.
+   Règle : aucune propriété CSS transform sur un élément que GSAP anime (lint gsap_css_transform_conflict). */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; width: var(--cadre-l); height: var(--cadre-h); overflow: hidden; background: var(--fond); }
+body { font-family: var(--police-texte); font-weight: var(--graisse-texte); color: var(--texte); }
+
+/* ---- Fond : passe-partout teinté + trame ------------------------------------------------------------
+   Une marque blanche et minimaliste laisse le cadre vide. On ne compense pas par du mouvement : on pose
+   la scène sur un panneau teinté (aplat tiré de l'accent) avec une trame fine, et le sujet est grand. */
+.fond-plein { position: absolute; inset: 0; background: var(--fond); }
+.panneau {
+  position: absolute; left: var(--pp-x); right: var(--pp-x); top: var(--pp-y); bottom: var(--pp-y);
+  border-radius: calc(var(--rayon) * 2.5);
+  background-color: color-mix(in srgb, var(--accent) 11%, var(--fond));
+  background-image: radial-gradient(color-mix(in srgb, var(--accent) 22%, var(--fond)) 2px, transparent 2.5px);
+  background-size: 36px 36px;
+}
+
+/* ---- Textes ---- */
+.titre-geant {
+  font-family: var(--police-titres); font-weight: var(--graisse-titres);
+  font-size: var(--t-accroche); line-height: 1.04; letter-spacing: -0.03em; color: var(--texte);
+}
+.titre { font-family: var(--police-titres); font-weight: var(--graisse-titres); font-size: var(--t-titre); line-height: 1.1; color: var(--texte); }
+.texte { font-size: var(--t-texte); line-height: 1.25; color: var(--texte); }
+.texte-doux { font-size: var(--t-petit); line-height: 1.3; color: var(--texte-doux); }
+.accent { color: var(--accent-texte); }
+.mot { display: inline-block; }
+
+/* ---- Fenêtre d'app (brique 2) ---- */
+.scene-3d { position: absolute; inset: 0; perspective: 2400px; }
+.fenetre {
+  position: absolute; width: var(--fen-l);
+  border-radius: var(--rayon); overflow: hidden; background: var(--surface);
+  box-shadow: 0 40px 90px color-mix(in srgb, var(--texte) 22%, transparent), 0 0 0 2px color-mix(in srgb, var(--texte) 10%, transparent);
+}
+.fenetre-barre { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 18px; background: var(--surface); }
+.fenetre-barre i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--texte) 22%, var(--surface)); }
+.fenetre-barre b { margin-left: 18px; height: 22px; flex: 0 0 42%; border-radius: 11px; background: color-mix(in srgb, var(--texte) 8%, var(--surface)); }
+.camera { position: relative; width: 100%; aspect-ratio: 1600 / 1000; overflow: hidden; }
+.cadrage { position: absolute; inset: 0; transform-origin: 0 0; }
+.cadrage img { display: block; width: 100%; height: 100%; }
+
+/* ---- Calques posés SUR la capture : coordonnées en % de la capture ---- */
+.repere { position: absolute; inset: 0; pointer-events: none; }
+.curseur { position: absolute; left: 0; top: 0; width: 36px; height: 36px; }
+.curseur svg { width: 100%; height: 100%; display: block; }
+.contour {
+  position: absolute; border: 3px solid var(--accent); border-radius: 10px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.saisie { position: absolute; font-family: var(--police-texte); color: var(--texte); white-space: nowrap; }
+.saisie span { opacity: 0; }
+
+/* ---- Encart relié par un trait (brique 5) ---- */
+.encart {
+  position: absolute; left: var(--encart-x); top: var(--encart-y); width: var(--encart-l);
+  padding: 26px 30px; border-radius: var(--rayon);
+  background: var(--fond); color: var(--texte);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--texte) 20%, transparent);
+  border-left: 8px solid var(--accent);
+}
+.trait { position: absolute; left: 0; top: 0; width: 4px; background: var(--accent); }
+.point { position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* ---- Rail d'étapes (brique 6) ---- */
+.rail { position: absolute; left: var(--zs-gauche); top: var(--rail-y); width: calc(var(--zs-droite) - var(--zs-gauche)); display: flex; justify-content: space-between; gap: 12px; }
+.etape {
+  flex: 0 1 auto; display: flex; align-items: center; gap: 12px; padding: 14px 22px 14px 14px; border-radius: 999px;
+  background: var(--fond); color: var(--texte-doux); font-size: var(--t-petit); font-weight: var(--graisse-titres);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--texte) 10%, transparent);
+}
+.etape .num {
+  flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--texte) 10%, var(--fond)); color: var(--texte); font-size: 28px;
+}
+.etape .num-actif { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--sur-accent); opacity: 0; }
+.etape .pastille { position: relative; flex: none; width: 50px; height: 50px; }
+
+/* ---- Chiffre ou preuve (brique 7) ---- */
+.preuve {
+  position: absolute; left: var(--preuve-x); top: var(--preuve-y); width: var(--preuve-l);
+  padding: 48px 52px; border-radius: calc(var(--rayon) * 2); background: var(--fond);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--texte) 18%, transparent);
+}
+.preuve .chiffre { font-family: var(--police-titres); font-weight: var(--graisse-titres); font-size: calc(var(--t-accroche) * 2); line-height: 1; color: var(--accent-texte); letter-spacing: -0.04em; }
+.preuve .source { margin-top: 26px; padding-top: 18px; border-top: 2px solid color-mix(in srgb, var(--texte) 12%, var(--fond)); }
+
+/* ---- Fin (brique 8) ---- */
+.fin { position: absolute; left: var(--fin-x); top: var(--fin-y); width: var(--fin-l); }
+.logo-ligne { display: flex; align-items: center; gap: 22px; }
+.logo-ligne img { width: 96px; height: 96px; display: block; }
+.bouton-cta {
+  display: inline-block; margin-top: 44px; padding: 28px 46px; border-radius: var(--rayon-pilule, var(--rayon));
+  background: var(--accent); color: var(--sur-accent);
+  font-family: var(--police-titres); font-weight: var(--graisse-titres); font-size: var(--t-texte);
+}
+
+/* ---- Sous-titres incrustés (brique 9) : une bande, un groupe visible à la fois ---- */
+.bande-st { position: absolute; left: var(--st-gauche); top: var(--st-haut); width: calc(var(--st-droite) - var(--st-gauche)); height: calc(var(--st-bas) - var(--st-haut)); }
+.caption-group {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 100%;
+  text-align: center; opacity: 0;
+  font-family: var(--police-titres); font-weight: var(--graisse-titres); font-size: var(--st-taille); line-height: 1.15;
+  color: var(--texte);
+}
+.caption-group span.fond-st { padding: 6px 16px; border-radius: 12px; background: var(--fond); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
